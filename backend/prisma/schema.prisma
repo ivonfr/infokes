@@ -1,0 +1,29 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Folder {
+  id        Int      @id @default(autoincrement())
+  name      String
+  parentId  Int?     @map("parent_id")
+  parent    Folder?  @relation("FolderToFolder", fields: [parentId], references: [id])
+  children  Folder[] @relation("FolderToFolder")
+
+  files     File[]
+
+  @@map("folders")
+}
+
+model File {
+  id       Int    @id @default(autoincrement())
+  name     String
+  folderId Int    @map("folder_id")
+  folder   Folder @relation(fields: [folderId], references: [id])
+
+  @@map("files")
+}
